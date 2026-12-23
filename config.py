@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 # Load environment variables from the project directory
 ENV_FILE = Path(__file__).resolve().parent / ".env"
-load_dotenv(dotenv_path=ENV_FILE, override=True)
+load_dotenv(dotenv_path=ENV_FILE, override=False)
 
 
 class Config:
