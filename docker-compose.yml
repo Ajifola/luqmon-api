@@ -1,0 +1,19 @@
+
+services:
+  luqmon-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: ajifola/luqmon-api:1.0.0
+
+    container_name: luqmon-api
+
+    ports:
+      - "3003:3003"
+
+    env_file:
+      - .env
+      - .env.docker
+
+    restart: unless-stopped

@@ -1,35 +1,35 @@
 
-# Use Python 3.12 as the base image
+# Python base image
 FROM python:3.12-slim
 
-# Set the working directory
+# Python runtime settings
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Working directory
 WORKDIR /app
 
-# Copy dependency list
+# Copy and install dependencies
 COPY requirements.txt .
 
-# Install Python dependencies
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install --no-cache-dir --upgrade pip setuptools \
-    && pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir --upgrade setuptools
-
-# Create a non-root user
+# Create non-root application user
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
-# Copy application files
-COPY app.py db.py ./
+# Copy all application modules
+COPY --chown=appuser:appuser app.py config.py db.py auth_utils.py extensions.py ./
+COPY --chown=appuser:appuser routes/ ./routes/
 
-# Run as a non-root user
+# Run as non-root user
 USER appuser
 
-# Expose the API port
+# API port
 EXPOSE 3003
 
-# Check application health
+# Health check
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/health')"
 
-# Start Luqmon API
+# Start application
 CMD ["gunicorn", "--bind", "0.0.0.0:3003", "--workers", "2", "app:app"]
