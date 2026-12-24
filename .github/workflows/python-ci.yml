@@ -11,6 +11,29 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: luqmon_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d luqmon_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SECRET_KEY: ci-test-secret-key-not-for-production
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: luqmon_test
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,7 +48,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      - name: Initialize test database
+        run: |
+          PGPASSWORD=postgres psql \
+            -h localhost \
+            -U postgres \
+            -d luqmon_test \
+            -f ci/schema.sql
+
       - name: Run tests
-        env:
-          SECRET_KEY: ci-test-secret-key-not-for-production
         run: python -m pytest -v
