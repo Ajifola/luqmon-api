@@ -1,4 +1,4 @@
-
+from flask_cors import CORS
 from flask import Flask, jsonify
 import psycopg
 
@@ -11,6 +11,14 @@ from extensions import limiter
 
 # APPLICATION SETUP
 app = Flask(__name__)
+
+CORS(app, resources={
+    r"/*": {
+        "origins": [
+            "http://localhost:5500"
+        ]
+    }
+})
 
 @app.after_request
 def add_security_headers(response):
