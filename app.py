@@ -12,7 +12,7 @@ from extensions import limiter
 # APPLICATION SETUP
 app = Flask(__name__)
 
-CCORS(app, resources={
+CORS(app, resources={
     r"/*": {
         "origins": [
             "http://localhost:5500",
